@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Source](https://github.com/holynova/painted-cloud)
 
-[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v2.0.0
+[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v2.0.1
 
 <img src="assets/qr.png" width="128" alt="QR / Painted Isles">
 

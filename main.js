@@ -398,6 +398,8 @@ renderer.setAnimationLoop((now) => {
       (camera.right - camera.left),
     time < 5.12,
     mode === "original",
+    camera,
+    renderer.domElement,
   );
   renderer.render(world, camera);
 });

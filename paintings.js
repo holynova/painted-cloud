@@ -44,6 +44,8 @@ export function painting(i, color, depth, uniforms, animation) {
     ratio: { value: ratio },
     grid: { value: new T.Vector2() },
     planar: { value: 0 },
+    frame: { value: new T.Vector4() },
+    frontal: { value: false },
   };
   // Sampling coordinates are computed on the GPU. Only one scalar attribute is needed for the draw count.
   const geo = new T.BufferGeometry();
@@ -78,7 +80,23 @@ export function painting(i, color, depth, uniforms, animation) {
      "size*scale*(.67+.66*n)",
      "max(1.65,scale*1.68)*size*(.96+.08*n)",
    )}`,
-    fragmentShader: `varying vec3 tint;void main(){vec2 d=gl_PointCoord-.5;if(dot(d,d)>.25)discard;gl_FragColor=vec4(tint,1.);}`,
+    fragmentShader: `
+    uniform sampler2D art;
+    uniform vec4 frame;
+    uniform bool frontal;
+    varying vec3 tint;
+    void main(){
+      // Correct the sub-pixel offset within each splat when looking straight at the painting.
+      if(frontal){
+        vec2 uv=(gl_FragCoord.xy-frame.xy)/frame.zw+.5;
+        if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))discard;
+        gl_FragColor=texture2D(art,uv);
+      }else{
+        vec2 d=gl_PointCoord-.5;
+        if(dot(d,d)>.25)discard;
+        gl_FragColor=vec4(tint,1.);
+      }
+    }`,
   });
   const points = new T.Points(geo, mat);
   points.frustumCulled = false;
@@ -104,7 +122,17 @@ export function painting(i, color, depth, uniforms, animation) {
     params.art.value = tex;
     return tex.image.width;
   };
-  group.update = (pixels, moving, planar) => {
+  group.update = (pixels, moving, planar, camera, canvas) => {
+    const direction = camera.getWorldDirection(new T.Vector3());
+    params.frontal.value =
+      !moving && direction.z < 0 && Math.hypot(direction.x, direction.y) < 1e-5;
+    const center = surface.position.clone().project(camera);
+    params.frame.value.set(
+      ((center.x + 1) * canvas.width) / 2,
+      ((center.y + 1) * canvas.height) / 2,
+      pixels,
+      pixels * ratio,
+    );
     surface.visible = planar && !moving;
     points.visible = !surface.visible;
     params.planar.value = planar ? 1 : 0;

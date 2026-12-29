@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [源码](https://github.com/holynova/painted-cloud)
 
-[打开作品](https://tools.xiaosang.cc/painted-cloud/) · v2.0.0
+[打开作品](https://tools.xiaosang.cc/painted-cloud/) · v2.0.1
 
 <img src="assets/qr.png" width="128" alt="QR / 点绘群岛">
 
