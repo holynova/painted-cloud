@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<script type="module" crossorigin src="/painted-cloud/assets/index-SxRJzyuE.js"></script>
+
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="/painted-cloud/icon.svg" /><title>点绘群岛 · Painted Isles</title>
+  <meta name="description" content="把五幅名画化成可以旋转、缩放的三维点云岛屿，听着声音看画面逐层生成。"/>
+  <meta property="og:title" content="点绘群岛 · Painted Isles"/>
+  <meta property="og:image" content="https://tools.xiaosang.cc/painted-cloud/cover.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="canonical" href="https://tools.xiaosang.cc/painted-cloud/"/>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="e01c9f78-4607-4e60-b01c-77c8190b12b4"></script>
+  <style>#repo{bottom:9px;left:var(--pad);color:#9aa5b0;font:11px system-ui;text-decoration:none;position:fixed}#repo:hover{color:var(--g)}@media (height<=550px){#repo{bottom:1px}}*{box-sizing:border-box}body{color:#fcf3df;--g:#e6c280;--pad:clamp(20px, 4vw, 70px);background:radial-gradient(at 50% 44%,#1a3043,#09131f 51%,#050b12 82%);height:100dvh;margin:0;font:15px system-ui;overflow:hidden}canvas{touch-action:none;cursor:grab;position:fixed;inset:0}canvas:active{cursor:grabbing}header,footer,nav,button,.brand,.num{align-items:center;display:flex}header,footer{left:var(--pad);right:var(--pad);pointer-events:none;justify-content:space-between;position:fixed}header{top:5vh}footer{align-items:end;bottom:6vh}button{pointer-events:auto;cursor:pointer;color:inherit;font:inherit;background:0 0;border:0;border-radius:30px;justify-content:center;gap:10px;padding:10px}button:hover,button:focus-visible{color:var(--g);background:#ffffff12}svg{fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}.brand{letter-spacing:3px;gap:12px;font:700 21px Songti SC,serif}.brand svg{width:37px;height:37px;color:var(--g)}nav{gap:13px}#list{border:1px solid #fff3;padding:11px 19px;font-size:14px}.num{color:var(--g);gap:12px;font:italic 16px Georgia}.num i{background:#ffffff38;width:57px;height:1px}.num span{color:#bdc6cd;font-size:13px}h1{letter-spacing:.08em;margin:13px 0 8px;font:500 clamp(30px,3.1vw,52px) Songti SC,STSong,serif}small{color:#bdbfc0;letter-spacing:2px;font-size:13px}#play{color:var(--g);border:1px solid #e6c28088;width:52px;height:52px}#replay{color:#c5c8cb;margin-right:13px}#info{letter-spacing:2px;color:#a8b3bf;pointer-events:none;font-size:12px;position:fixed;bottom:7vh;left:50%;transform:translate(-50%)}dialog{width:min(420px,91vw);color:inherit;background:#101e2bf7;border:1px solid #ffffff21;border-radius:18px;padding:22px}dialog::backdrop{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#03081399}dialog button{justify-content:start;width:100%;padding:16px}dialog button.active{color:var(--g)}dialog nav{justify-content:space-between;padding-left:16px}#close{width:auto}@media (width<=800px){#info{display:none}nav{gap:3px}.brand{gap:6px;font-size:17px}.brand svg{width:30px}#list{padding:9px 11px}footer{display:block;bottom:4vh}footer nav{justify-content:center;gap:16px;margin-top:25px}header{top:3vh}h1{font-size:27px}#replay{margin:0}}@media (height<=550px){footer{display:flex;bottom:3vh}footer nav{gap:3px}h1{margin:3px;font-size:22px}#info{display:none}}</style>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40">
+        <circle cx="21" cy="10" r="6" fill="currentColor" />
+        <path
+          d="M2 26q8 3 15-6t12 1l9 5M5 30q7 4 15-3t15 3M11 35q7 3 12-1t7 0"
+        />
+        <path d="M5 18h6m18-5h7" /></svg
+      >点绘群岛
+    </div>
+    <nav>
+      <button id="sound"></button><button id="full" title="全屏"></button
+      ><button id="list">全部岛屿</button>
+    </nav>
+  </header>
+  <footer>
+    <div>
+      <div class="num"><b>01</b><i></i><span>05</span></div>
+      <h1></h1>
+      <small></small>
+    </div>
+    <nav>
+      <button id="replay" title="重新打印"></button
+      ><button id="prev" title="上一座"></button><button id="play"></button
+      ><button id="next" title="下一座"></button>
+    </nav>
+  </footer>
+  <div id="info">拖动旋转　·　滚轮缩放</div>
+  <a id="repo" href="https://github.com/holynova/painted-cloud" target="_blank" rel="noopener">GitHub · v1.0.0</a>
+  <dialog>
+    <nav>全部岛屿<button id="close">✕</button></nav>
+  </dialog>
+</html>
