@@ -2,6 +2,10 @@
 
 [简体中文](README.md) · [Source](https://github.com/holynova/painted-cloud)
 
+[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v1.0.0
+
+<img src="assets/qr.png" width="128" alt="QR / Painted Isles">
+
 ![The Great Wave in three dimensions](assets/screenshot.png)
 
 Explore five miniature landscapes inspired by Hokusai, Van Gogh and Seurat. Drag to orbit, scroll or pinch to zoom, and enable sound for the falling grains. Replay prints the current island once. Play starts the slideshow. The arrow keys switch islands and Space pauses or resumes playback.

@@ -2,6 +2,10 @@
 
 [English](README.en.md) · [源码](https://github.com/holynova/painted-cloud)
 
+[打开作品](https://tools.xiaosang.cc/painted-cloud/) · v1.0.0
+
+<img src="assets/qr.png" width="128" alt="QR / 点绘群岛">
+
 ![神奈川冲浪里的点云场景](assets/screenshot.png)
 
 [Simon Lee 的点云打印演示](https://x.com/simonxxoo/status/2137832156403818792) 的独立交互习作。参考视频可见天空、建筑和地面有独立视差，换景时点群卷起成云，沿水平方向移动并落下。以下是本版的实现，未取得原工程或原模型。
