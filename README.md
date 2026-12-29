@@ -2,11 +2,25 @@
 
 [English](README.en.md) · [源码](https://github.com/holynova/painted-cloud)
 
-[打开作品](https://tools.xiaosang.cc/painted-cloud/) · v1.0.0
+[打开作品](https://tools.xiaosang.cc/painted-cloud/) · v2.0.0
 
 <img src="assets/qr.png" width="128" alt="QR / 点绘群岛">
 
 ![神奈川冲浪里的点云场景](assets/screenshot.png)
+
+默认点云从五幅画的数字图像取色。拖动查看浮雕深度，双击复位。切换「原画」可平移、缩放和全屏细看。「岛屿」保留第一版的程序化场景。
+
+网页使用宽 2,990 至 3,840 像素的 WebP，先显示 1,440 像素预览。深度由 Depth Anything V2 Small 离线估算，侧视角为艺术推断。下方链接可查阅原始图像。
+
+## 图源
+
+- [神奈川冲浪里 · The Great Wave, JP1847](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg)
+- [星夜 · The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg)
+- [大碗岛的星期天下午 · A Sunday on La Grande Jatte](https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.png)
+- [翁弗勒尔灯塔 · The Lighthouse at Honfleur](https://www.nga.gov/artworks/61383-lighthouse-honfleur) · [IIIF](https://api.nga.gov/iiif/68979753-2414-4f87-9111-8f7566d54077/full/!4000,4000/0/default.jpg)
+- [罗讷河上的星夜 · Starry Night Over the Rhône](https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg)
+
+## 实现原理
 
 [Simon Lee 的点云打印演示](https://x.com/simonxxoo/status/2137832156403818792) 的独立交互习作。参考视频可见天空、建筑和地面有独立视差，换景时点群卷起成云，沿水平方向移动并落下。以下是本版的实现，未取得原工程或原模型。
 

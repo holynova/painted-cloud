@@ -1,3 +1,4 @@
+import { prepare, painting, sources } from "./paintings";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { scene } from "./scenes";
@@ -62,19 +63,46 @@ let cloud,
   playing = false,
   ctx,
   on = false;
+let mode = "cloud",
+  request = 0,
+  dirty = true;
+const status = $("#status");
+function release() {
+  if (!cloud) return;
+  world.remove(cloud);
+  if (cloud.dispose) cloud.dispose();
+  else cloud.geometry.dispose();
+}
 function install(i) {
-  const data = scene(i),
-    geo = new T.BufferGeometry(),
-    buf = new T.InterleavedBuffer(data, 6);
-  geo.setAttribute("position", new T.InterleavedBufferAttribute(buf, 3, 0));
-  geo.setAttribute("pigment", new T.InterleavedBufferAttribute(buf, 3, 3));
-  if (cloud) {
-    world.remove(cloud);
-    cloud.geometry.dispose();
+  release();
+  if (mode === "island") {
+    const data = scene(i),
+      geo = new T.BufferGeometry(),
+      buf = new T.InterleavedBuffer(data, 6);
+    geo.setAttribute("position", new T.InterleavedBufferAttribute(buf, 3, 0));
+    geo.setAttribute("pigment", new T.InterleavedBufferAttribute(buf, 3, 3));
+    cloud = new T.Points(geo, material);
+    cloud.frustumCulled = false;
+  } else {
+    cloud = painting(i, ...loaded.get(i), uniforms, material.vertexShader);
+    const current = cloud;
+    current
+      .hd()
+      .then((w) => {
+        if (w && cloud === current) {
+          dirty = true;
+          $("#source").textContent = "图源 ↗";
+          $("#source").title = w + " px 网页版 · 查看图源";
+        }
+      })
+      .catch(() => {
+        if (current === cloud)
+          $("#source").title = "高清加载失败，当前显示预览图";
+      });
   }
-  cloud = new T.Points(geo, material);
-  cloud.frustumCulled = false;
+  $("#source").href = sources[i];
   world.add(cloud);
+  dirty = true;
   index = i;
   $(".num b").textContent = "0" + (i + 1);
   $("h1").textContent = works[i][0];
@@ -85,14 +113,43 @@ function install(i) {
 }
 function reset() {
   camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  dirty = true;
   controls.target.set(0, 1.27, 0);
-  camera.position.set(3, 8.3, 18);
+  controls.enableRotate = mode !== "original";
+  controls.zoomToCursor = mode === "original";
+  controls.enablePan = mode === "original";
+  controls.mouseButtons.LEFT =
+    mode === "original" ? T.MOUSE.PAN : T.MOUSE.ROTATE;
+  controls.touches.ONE = mode === "original" ? T.TOUCH.PAN : T.TOUCH.ROTATE;
+  controls.minAzimuthAngle = mode === "cloud" ? -0.64 : -Infinity;
+  controls.maxAzimuthAngle = mode === "cloud" ? 0.64 : Infinity;
+  controls.minPolarAngle = mode === "cloud" ? 1.08 : 0;
+  controls.maxPolarAngle = mode === "cloud" ? 2.05 : 2.2;
+  controls.autoRotate = false;
+  controls.enableDamping = false;
+  controls.update();
+  controls.target.set(0, 1.27, 0);
+  camera.position.set(...(mode === "island" ? [3, 8.3, 18] : [0, 1.27, 18]));
+  controls.enableDamping = true;
   controls.update();
 }
 function resize() {
   let w = innerWidth,
     h = innerHeight,
-    s = Math.max((w / (w < 801 ? 0.91 : 0.78) / w) * 8.2, (8.8 * w) / h);
+    s =
+      mode === "island"
+        ? Math.max(8.2 / (w < 801 ? 0.91 : 0.78), (8.8 * w) / h)
+        : Math.max(
+            8 / (w < 801 ? 0.92 : 0.84),
+            (8 * [0.673, 0.792, 0.672, 0.814, 0.775][index] * w) /
+              (h * (h < 550 ? 0.65 : w < 801 ? 0.55 : 0.655)),
+          );
+  if (document.body.classList.contains("focus"))
+    s = Math.max(
+      8.08,
+      (8.08 * [0.673, 0.792, 0.672, 0.814, 0.775][index] * w) / h,
+    );
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(w, h);
   Object.assign(camera, {
@@ -101,7 +158,16 @@ function resize() {
     top: (s * h) / w / 2,
     bottom: (-s * h) / w / 2,
   });
-  camera.setViewOffset(w, h, 0, w < 801 && h > 550 ? h * 0.044 : 0, w, h);
+  camera.setViewOffset(
+    w,
+    h,
+    0,
+    mode === "island" || document.body.classList.contains("focus")
+      ? 0
+      : h * (w < 801 && h > 550 ? 0.046 : 0.027),
+    w,
+    h,
+  );
   camera.updateProjectionMatrix();
 }
 window.onresize = resize;
@@ -167,7 +233,41 @@ $("#sound").onclick = () => {
   } else ctx.suspend();
   buttons();
 };
-function go(i, auto = false) {
+const loaded = new Map();
+let loading = false;
+async function ensure(i, requested = mode) {
+  const id = ++request;
+  loading = true;
+  status.textContent =
+    loaded.has(i) || requested === "island" ? "" : "正在载入画作…";
+  try {
+    if (requested !== "island" && !loaded.has(i))
+      loaded.set(i, await prepare(i));
+    if (id !== request) return false;
+    status.textContent = "";
+    return true;
+  } catch (e) {
+    if (id === request) {
+      status.textContent = "载入失败，点击重试";
+      status.onclick = () => go(i);
+      playing = false;
+      buttons();
+    }
+    return false;
+  } finally {
+    if (id === request) loading = false;
+  }
+}
+async function go(i, auto = false) {
+  const next = (i + 5) % 5;
+  if (!(await ensure(next))) return;
+  if (!cloud) {
+    install(next);
+    resize();
+    reset();
+    return;
+  }
+
   playing = auto;
   paused = false;
   if (on) ctx.resume();
@@ -208,6 +308,9 @@ works.forEach(([name], i) => {
 });
 window.onkeydown = (e) => {
   if (dialog.open) return;
+  if (e.key === "Escape" && document.body.classList.contains("focus"))
+    focusView(false);
+  if (e.key === "0") reset();
   if (e.key === "ArrowRight") go(target + 1);
   if (e.key === "ArrowLeft") go(target - 1);
   if (e.code === "Space") {
@@ -215,11 +318,39 @@ window.onkeydown = (e) => {
     $("#play").click();
   }
 };
+async function view(next) {
+  if (!(await ensure(index, next))) return;
+  mode = next;
+  if (on) ctx.resume();
+  $("#inspect").hidden = mode !== "original";
+  time = 6;
+  playing = paused = false;
+  target = index;
+  for (const b of document.querySelectorAll("[data-view]"))
+    b.setAttribute("aria-pressed", String(b.dataset.view === mode));
+  $("#info").textContent =
+    mode === "original" ? "拖动平移　·　滚轮缩放" : "拖动旋转　·　滚轮缩放";
+  install(index);
+  resize();
+  reset();
+  buttons();
+}
+document
+  .querySelectorAll("[data-view]")
+  .forEach((b) => (b.onclick = () => view(b.dataset.view)));
+function focusView(active) {
+  document.body.classList.toggle("focus", active);
+  $("#inspect").textContent = active ? "退出细看 ×" : "全屏细看";
+  resize();
+  reset();
+}
+$("#inspect").onclick = () =>
+  focusView(!document.body.classList.contains("focus"));
+renderer.domElement.ondblclick = reset;
 reset();
 resize();
-install(0);
 buttons();
-let dirty = true;
+view("cloud");
 controls.addEventListener("change", () => (dirty = true));
 window.addEventListener("resize", () => (dirty = true));
 let last = performance.now();
@@ -227,18 +358,30 @@ renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.07, (now - last) / 1000);
   last = now;
   const before = time;
+  if (!cloud || loading) return;
   if (!paused) time += dt;
   if (before < 5.35 && time >= 5.35) buttons();
   if (before < 0 && time >= 0) {
-    if (index !== target) install(target);
+    if (index !== target) {
+      install(target);
+      resize();
+    }
     noise(4.7, 3200, 0.16);
   }
   if (time > 1.2 && time < 5.2 && !paused && on && Math.random() < dt * 25)
     noise(0.032, 1600 + Math.random() * 4400, 0.16);
   if (time > 10 && !paused && playing) go(index + 1, true);
-  controls.autoRotate = playing && !paused && time > 5;
+  controls.autoRotate = mode !== "original" && playing && !paused && time > 5;
   controls.autoRotateSpeed = 0.68;
   controls.update(dt);
+  if (mode === "original") {
+    const x = controls.target.x,
+      y = controls.target.y;
+    controls.target.x = T.MathUtils.clamp(x, -3.95, 3.95);
+    controls.target.y = T.MathUtils.clamp(y, 1.27 - 2.62, 1.27 + 2.62);
+    camera.position.x += controls.target.x - x;
+    camera.position.y += controls.target.y - y;
+  }
   if (
     !dirty &&
     ((time > 5.6 && uniforms.time.value > 5.5) ||
@@ -250,5 +393,11 @@ renderer.setAnimationLoop((now) => {
   uniforms.scale.value =
     (0.037 * renderer.domElement.width * camera.zoom) /
     (camera.right - camera.left);
+  cloud.update?.(
+    (8 * renderer.domElement.width * camera.zoom) /
+      (camera.right - camera.left),
+    time < 5.12,
+    mode === "original",
+  );
   renderer.render(world, camera);
 });

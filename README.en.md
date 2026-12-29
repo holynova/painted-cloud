@@ -2,11 +2,25 @@
 
 [简体中文](README.md) · [Source](https://github.com/holynova/painted-cloud)
 
-[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v1.0.0
+[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v2.0.0
 
 <img src="assets/qr.png" width="128" alt="QR / Painted Isles">
 
 ![The Great Wave in three dimensions](assets/screenshot.png)
+
+The default view samples the paintings directly. Drag to orbit and double-click to reset. Choose 原画 for pan, zoom and close inspection, or 岛屿 for the first edition’s procedural dioramas.
+
+A 1,440 px preview is followed by a 2,990–3,840 px WebP. Depth Anything V2 Small estimates depth offline. Side views are interpretations. The source links below lead to the reference images.
+
+## Image sources
+
+- [神奈川冲浪里 · The Great Wave, JP1847](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg)
+- [星夜 · The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg)
+- [大碗岛的星期天下午 · A Sunday on La Grande Jatte](https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.png)
+- [翁弗勒尔灯塔 · The Lighthouse at Honfleur](https://www.nga.gov/artworks/61383-lighthouse-honfleur) · [IIIF](https://api.nga.gov/iiif/68979753-2414-4f87-9111-8f7566d54077/full/!4000,4000/0/default.jpg)
+- [罗讷河上的星夜 · Starry Night Over the Rhône](https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg)
+
+## Controls
 
 Explore five miniature landscapes inspired by Hokusai, Van Gogh and Seurat. Drag to orbit, scroll or pinch to zoom, and enable sound for the falling grains. Replay prints the current island once. Play starts the slideshow. The arrow keys switch islands and Space pauses or resumes playback.
 
