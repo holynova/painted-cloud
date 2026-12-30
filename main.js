@@ -1,7 +1,7 @@
 import { prepare, painting, sources } from "./paintings";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { scene } from "./scenes";
+import { buildWorld } from "./dioramas";
 const $ = (q) => document.querySelector(q);
 const works = [
   ["神奈川冲浪里", "葛饰北斋", "约 1831"],
@@ -63,7 +63,7 @@ let cloud,
   playing = false,
   ctx,
   on = false;
-let mode = "cloud",
+let mode = "island",
   request = 0,
   dirty = true;
 const status = $("#status");
@@ -76,7 +76,7 @@ function release() {
 function install(i) {
   release();
   if (mode === "island") {
-    const data = scene(i),
+    const data = buildWorld(i, loaded.get(i)[0].image),
       geo = new T.BufferGeometry(),
       buf = new T.InterleavedBuffer(data, 6);
     geo.setAttribute("position", new T.InterleavedBufferAttribute(buf, 3, 0));
@@ -125,12 +125,12 @@ function reset() {
   controls.minAzimuthAngle = mode === "cloud" ? -0.64 : -Infinity;
   controls.maxAzimuthAngle = mode === "cloud" ? 0.64 : Infinity;
   controls.minPolarAngle = mode === "cloud" ? 1.08 : 0;
-  controls.maxPolarAngle = mode === "cloud" ? 2.05 : 2.2;
+  controls.maxPolarAngle = mode === "cloud" ? 2.05 : 1.53;
   controls.autoRotate = false;
   controls.enableDamping = false;
   controls.update();
   controls.target.set(0, 1.27, 0);
-  camera.position.set(...(mode === "island" ? [3, 8.3, 18] : [0, 1.27, 18]));
+  camera.position.set(...(mode === "island" ? [5.9, 9.1, 17] : [0, 1.27, 18]));
   controls.enableDamping = true;
   controls.update();
 }
@@ -139,7 +139,7 @@ function resize() {
     h = innerHeight,
     s =
       mode === "island"
-        ? Math.max(8.2 / (w < 801 ? 0.91 : 0.78), (8.8 * w) / h)
+        ? Math.max(9.65 / (w < 801 ? 0.94 : 0.83), (9.85 * w) / h)
         : Math.max(
             8 / (w < 801 ? 0.92 : 0.84),
             (8 * [0.673, 0.792, 0.672, 0.814, 0.775][index] * w) /
@@ -162,9 +162,11 @@ function resize() {
     w,
     h,
     0,
-    mode === "island" || document.body.classList.contains("focus")
-      ? 0
-      : h * (w < 801 && h > 550 ? 0.046 : 0.027),
+    mode === "island"
+      ? -h * [0.046, 0.098, 0.083, 0.034, 0.024][index]
+      : document.body.classList.contains("focus")
+        ? 0
+        : h * (w < 801 && h > 550 ? 0.046 : 0.027),
     w,
     h,
   );
@@ -238,11 +240,9 @@ let loading = false;
 async function ensure(i, requested = mode) {
   const id = ++request;
   loading = true;
-  status.textContent =
-    loaded.has(i) || requested === "island" ? "" : "正在载入画作…";
+  status.textContent = loaded.has(i) ? "" : "正在载入画作…";
   try {
-    if (requested !== "island" && !loaded.has(i))
-      loaded.set(i, await prepare(i));
+    if (!loaded.has(i)) loaded.set(i, await prepare(i));
     if (id !== request) return false;
     status.textContent = "";
     return true;
@@ -350,7 +350,7 @@ renderer.domElement.ondblclick = reset;
 reset();
 resize();
 buttons();
-view("cloud");
+view("island");
 controls.addEventListener("change", () => (dirty = true));
 window.addEventListener("resize", () => (dirty = true));
 let last = performance.now();
@@ -391,7 +391,7 @@ renderer.setAnimationLoop((now) => {
   dirty = false;
   uniforms.time.value = time;
   uniforms.scale.value =
-    (0.037 * renderer.domElement.width * camera.zoom) /
+    (0.031 * renderer.domElement.width * camera.zoom) /
     (camera.right - camera.left);
   cloud.update?.(
     (8 * renderer.domElement.width * camera.zoom) /

@@ -2,15 +2,17 @@
 
 [简体中文](README.md) · [Source](https://github.com/holynova/painted-cloud)
 
-[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v2.0.1
+[Live Demo](https://tools.xiaosang.cc/painted-cloud/) · v3.0.0
 
 <img src="assets/qr.png" width="128" alt="QR / Painted Isles">
 
 ![The Great Wave in three dimensions](assets/screenshot.png)
 
-The default view samples the paintings directly. Drag to orbit and double-click to reset. Choose 原画 for pan, zoom and close inspection, or 岛屿 for the first edition’s procedural dioramas.
+Orbit five 3D worlds in 立体. Double-click to reset. Compare the depth relief in 浮雕 and the zoomable reproduction in 原画.
 
-A 1,440 px preview is followed by a 2,990–3,840 px WebP. Depth Anything V2 Small estimates depth offline. Side views are interpretations. The source links below lead to the reference images.
+![Side view of the wave](assets/side.png)
+
+Each scene samples a 1,440 px reproduction. Swept surfaces, revolved profiles and terrain form the objects. Hidden surfaces are interpretations. Only the relief view uses estimated depth. The original and relief views load higher-resolution WebP images.
 
 ## Image sources
 
